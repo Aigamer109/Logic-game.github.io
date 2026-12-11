@@ -1,72 +1,184 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LOGIC GAME V0.23</title>
+<meta charset="utf-8">
+<title>re3 web port</title>
 <style>
-body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #121212; font-family: system-ui, -apple-system, sans-serif; touch-action: none; user-select: none; }
-#top-toolbar { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background: rgba(20, 20, 20, 0.95); border-bottom: 2px solid #333; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; justify-items: center; padding: 0 6px; box-sizing: border-box; z-index: 1000; }
-.utility-btn, #tray-toggle, #eraser-toggle { width: 95%; max-width: 110px; height: 40px; background: #2b2b2b; color: #fff; border: 1px solid #444; border-radius: 6px; font-size: 11px; font-weight: bold; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
-.utility-btn:active, #tray-toggle:active, #eraser-toggle:active { background: #444; }
-.utility-btn.active, #eraser-toggle.active { background: #d32f2f !important; border-color: #f44336 !important; }
-#viewport { position: absolute; top: 60px; left: 0; width: 100vw; height: calc(100vh - 60px); overflow: hidden; background-color: #1a1a1a; }
-#canvas-container { position: absolute; transform-origin: 0 0; }
-#grid { position: relative; background-size: 64px 64px; background-image: linear-gradient(to right, #2a2a2a 1px, transparent 1px), linear-gradient(to bottom, #2a2a2a 1px, transparent 1px); }
-.cell { position: absolute; width: 64px; height: 64px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.cell img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-#tray { position: fixed; bottom: -140px; left: 0; width: 100%; height: 140px; background: rgba(20, 20, 20, 0.95); border-top: 2px solid #333; transition: bottom 0.25s cubic-bezier(0.1, 0.9, 0.2, 1); z-index: 999; display: flex; flex-direction: column; }
-#tray.open { bottom: 0; }
-#tray-scroller { flex: 1; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 10px; display: flex; gap: 12px; align-items: center; -webkit-overflow-scrolling: touch; }
-.tray-item { flex-shrink: 0; width: 64px; height: 64px; background-color: #2a2a2a; border: 2px solid #444; border-radius: 8px; position: relative; }
-.tray-item.active { border-color: #2ecc71 !important; background-color: #1e3c23; }
-.speed-control-container { display: flex; align-items: center; gap: 12px; background: #181818; padding: 6px 16px; border-top: 1px solid #2d2d2d; height: 36px; box-sizing: border-box; }
-#speed-slider { flex: 1; height: 6px; background: #444; outline: none; accent-color: #2ecc71; }
-#speed-label { color: #bbb; font-size: 12px; font-weight: bold; min-width: 75px; text-align: right; }
-
-#mode-btn { width: 64px; height: 64px; background: #333; color: #fff; border: 2px solid #555; border-radius: 8px; font-size: 10px; font-weight: bold; text-transform: uppercase; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; }
-#mode-btn.select-mode { background: #2980b9; border-color: #3498db; }
-
-#selection-box { position: absolute; border: 2px dashed #3498db; background: rgba(52, 152, 219, 0.2); pointer-events: none; display: none; z-index: 500; }
-#selection-overlay { position: absolute; border: 2px solid #2ecc71; background: rgba(46, 204, 113, 0.15); pointer-events: none; display: none; z-index: 501; }
-.selection-action-btn { position: relative; padding: 6px 10px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; z-index: 600; text-transform: uppercase; }
-.selection-action-btn:hover { background: #444; }
-
-#paste-preview-box { position: absolute; border: 2px dashed #e67e22; background: rgba(230, 126, 34, 0.2); pointer-events: none; display: none; z-index: 502; }
+	html, body {
+		margin: 0;
+		padding: 0;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		background: #000;
+	}
+	#canvas {
+		display: block;
+		width: 100vw;
+		height: 100vh;
+		outline: none;
+		touch-action: none;
+	}
+	#crashOverlay {
+		display: none;
+		position: fixed;
+		inset: 0;
+		z-index: 1000;
+		background: rgba(20, 0, 0, 0.95);
+		color: #ff6b6b;
+		font-family: "Consolas", "Menlo", monospace;
+		padding: 24px;
+		box-sizing: border-box;
+		overflow: auto;
+	}
+	#crashOverlay h1 {
+		color: #ff3b3b;
+		font-size: 20px;
+		margin: 0 0 8px 0;
+	}
+	#crashOverlay p {
+		color: #ddd;
+		margin: 0 0 16px 0;
+		font-size: 13px;
+	}
+	#crashOverlay pre {
+		white-space: pre-wrap;
+		word-break: break-word;
+		font-size: 12px;
+		line-height: 1.4;
+		color: #eee;
+		background: rgba(255, 255, 255, 0.05);
+		padding: 12px;
+		border-radius: 4px;
+	}
+	#loadingOverlay {
+		position: fixed;
+		inset: 0;
+		z-index: 900;
+		background: #000;
+		color: #ccc;
+		font-family: "Consolas", "Menlo", monospace;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 16px;
+		text-align: center;
+		padding: 24px;
+		box-sizing: border-box;
+	}
+	#loadingOverlay .spinner {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		border: 4px solid #333;
+		border-top-color: #6bb0ff;
+		animation: loadingSpin 0.8s linear infinite;
+	}
+	@keyframes loadingSpin { to { transform: rotate(360deg); } }
+	#loadingStatus {
+		font-size: 14px;
+		color: #eee;
+		max-width: 90vw;
+		word-break: break-word;
+	}
+	#loadingHint {
+		font-size: 12px;
+		color: #888;
+	}
 </style>
 </head>
 <body>
-<div id="top-toolbar">
-<button id="tray-toggle">Tray</button>
-<button id="eraser-toggle">Eraser</button>
-<button id="export-btn" class="utility-btn">Export</button>
-<button id="import-btn" class="utility-btn">Import</button>
-<button id="clear-btn" class="utility-btn">Clear</button>
+<canvas id="canvas"></canvas>
+<div id="loadingOverlay">
+	<div class="spinner"></div>
+	<div id="loadingStatus">Starting up...</div>
+	<div id="loadingHint">First load can take a few minutes (~860MB of game assets) - this is not frozen, keep this tab open.</div>
 </div>
-<div id="viewport">
-<div id="canvas-container">
-<div id="grid">
-<div id="selection-box"></div>
-<div id="selection-overlay"></div>
-<div id="paste-preview-box"></div>
+<div id="crashOverlay">
+	<h1 id="crashTitle">The game has crashed</h1>
+	<p>Please screenshot or copy this and report it. Reload the page to try again.</p>
+	<pre id="crashDetail"></pre>
 </div>
-</div>
-</div>
-<div id="selection-menu" style="display:none;">
-<button id="sel-copy-btn" class="selection-action-btn">Copy</button>
-<button id="sel-cut-btn" class="selection-action-btn">Cut</button>
-<button id="sel-move-btn" class="selection-action-btn">Move</button>
-</div>
-<div id="tray">
-<div id="tray-scroller">
-<div style="flex-grow: 1;"></div>
-<button id="mode-btn">Mode:<br>Normal</button>
-</div>
-<div class="speed-control-container">
-<input type="range" id="speed-slider" min="1" max="100" value="10">
-<span id="speed-label">Speed: 10x</span>
-</div>
-</div>
-<script type="module" src="main.js"></script>
+<script>
+	// Distinguishes "still loading" from "crashed" - without this, a slow ~860MB asset
+	// preload and a silent crash looked identical to the user. Shown by default, hidden only
+	// once the game reaches "Initialise: end" (see updateLoadingStatus below and Game.cpp's
+	// STEP macro). The crash overlay (above) takes over on top of this if something goes wrong
+	// mid-load instead of this ever silently disappearing.
+	function updateLoadingStatus(s) {
+		var el = document.getElementById('loadingStatus');
+		if (el) el.textContent = s;
+		if (s === 'Initialise: end') {
+			var overlay = document.getElementById('loadingOverlay');
+			if (overlay) overlay.style.display = 'none';
+		}
+	}
+</script>
+<script>
+	// Keep a rolling buffer of engine log lines so a crash report can show recent context
+	// leading up to it, without a permanently-visible on-page console (that's what devtools
+	// is for during dev - beta testers need a crash report, not a live log firehose).
+	var recentLog = [];
+	function pushLog(s) {
+		recentLog.push(s);
+		if (recentLog.length > 300)
+			recentLog.shift();
+	}
+
+	var crashShown = false;
+	function showCrash(title, detail) {
+		if (crashShown) return;
+		crashShown = true;
+		document.getElementById('crashTitle').textContent = title;
+		document.getElementById('crashDetail').textContent =
+			detail + '\n\n--- recent log ---\n' + recentLog.join('\n');
+		document.getElementById('crashOverlay').style.display = 'block';
+	}
+
+	var Module = {
+		canvas: document.getElementById('canvas'),
+		print: function (s) { pushLog(s); console.log(s); },
+		printErr: function (s) { pushLog(s); console.error(s); },
+		onAbort: function (what) { showCrash('Emscripten abort', String(what)); },
+		// Called by the generated re3.js loader itself during the re3.data download/decompress
+		// phase (before any of our own C++ STEP() checkpoints can run) - this is the biggest
+		// chunk of the "5 minutes with nothing on screen" complaint, so surface it too.
+		setStatus: function (s) { if (s) updateLoadingStatus(s); },
+		// Save games live under /userfiles in Emscripten's in-memory filesystem, which is
+		// wiped on every reload unless backed by something real - mount IDBFS there and
+		// pull down whatever was persisted last time before main() runs. C++ persists new
+		// writes back out via FS.syncfs(false, ...) after a save completes (see PCSave.cpp).
+		preRun: [function () {
+			FS.mkdir('/userfiles');
+			FS.mount(IDBFS, {}, '/userfiles');
+			Module.addRunDependency('idbfs-load');
+			FS.syncfs(true, function (err) {
+				if (err) console.error('Failed to load save data from IndexedDB:', err);
+				Module.removeRunDependency('idbfs-load');
+			});
+		}],
+	};
+
+	window.onerror = function (msg, source, lineno, colno, error) {
+		showCrash('Uncaught error', msg + '\n  at ' + source + ':' + lineno + ':' + colno +
+			(error && error.stack ? '\n' + error.stack : ''));
+	};
+	window.addEventListener('unhandledrejection', function (e) {
+		var r = e.reason;
+		var msg = (r && (r.name || '') + ' ' + (r.message || '')) || String(r);
+		if (/pointer\s?lock/i.test(msg)) {
+			// SDL_SetRelativeMouseMode() -> requestPointerLock() rejects while the page has no
+			// user gesture yet (the game enables the mouse cursor during init). Not a crash -
+			// SDL re-requests once the player actually clicks. Swallow so the crash overlay
+			// doesn't false-positive on the first load.
+			e.preventDefault();
+			console.warn('Suppressed pointer-lock rejection:', msg);
+			return;
+		}
+		showCrash('Unhandled promise rejection', r && r.stack ? r.stack : msg);
+	});
+</script>
+<script src="re3.js"></script>
 </body>
 </html>
